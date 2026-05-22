@@ -1,0 +1,206 @@
+/* ============================================
+   ANTIGRAVITY — 3D Scrollytelling
+   Earth → Moon cinematic transition
+   ============================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300&family=DM+Sans:wght@300;400;500&display=swap');
+
+/* ─── Design Tokens ─── */
+:root {
+  --bg: #000000;
+  --white: #f0ede8;
+  --white-dim: rgba(240, 237, 232, 0.4);
+  --font-display: 'Cormorant Garamond', 'Georgia', serif;
+  --font-body: 'DM Sans', 'Helvetica Neue', sans-serif;
+}
+
+/* ─── Reset ─── */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  color: var(--white);
+  overflow-x: hidden;
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ─── Fixed Canvas ─── */
+.canvas-container {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: var(--bg);
+}
+
+/* ─── Scroll Driver ─── */
+#scroll-container {
+  position: relative;
+  z-index: 2;
+  height: 500vh;
+  pointer-events: none;
+}
+
+/* ─── Loader ─── */
+.loader-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity;
+}
+
+.loader-overlay.loaded {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loader-overlay.hidden {
+  display: none;
+}
+
+.loader-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 6vw, 6rem);
+  font-weight: 300;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--white);
+  margin-bottom: 3rem;
+  opacity: 0;
+  animation: loaderFadeIn 2s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
+}
+
+.loader-bar-track {
+  width: clamp(200px, 30vw, 400px);
+  height: 1px;
+  background: rgba(240, 237, 232, 0.08);
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+
+.loader-bar-fill {
+  height: 100%;
+  background: var(--white);
+  transform-origin: left center;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.loader-percent {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 300;
+  letter-spacing: 0.2em;
+  color: var(--white-dim);
+  opacity: 0;
+  animation: loaderFadeIn 2s cubic-bezier(0.16, 1, 0.3, 1) 0.6s forwards;
+}
+
+.loader-hint {
+  position: absolute;
+  bottom: 3rem;
+  font-family: var(--font-body);
+  font-size: 0.65rem;
+  font-weight: 300;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--white-dim);
+  opacity: 0;
+  transition: opacity 1s ease 0.5s;
+}
+
+.loader-hint.visible {
+  opacity: 1;
+}
+
+@keyframes loaderFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ─── Scroll Indicator ─── */
+.scroll-indicator {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  pointer-events: none;
+}
+
+.scroll-indicator.visible {
+  opacity: 1;
+}
+
+.scroll-indicator-text {
+  font-family: var(--font-body);
+  font-size: 0.6rem;
+  font-weight: 300;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--white-dim);
+}
+
+.scroll-indicator-line {
+  width: 1px;
+  height: 40px;
+  background: linear-gradient(to bottom, var(--white-dim), transparent);
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+
+@keyframes scrollPulse {
+  0%, 100% { opacity: 0.3; transform: scaleY(0.6); }
+  50% { opacity: 1; transform: scaleY(1); }
+}
+
+/* ─── Planet Labels ─── */
+.planet-label {
+  position: fixed;
+  z-index: 5;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-style: italic;
+  letter-spacing: 0.15em;
+  color: var(--white);
+  pointer-events: none;
+  transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.planet-label--earth {
+  bottom: 8vh;
+  right: 8vw;
+  font-size: clamp(1rem, 2.5vw, 2rem);
+}
+
+.planet-label--moon {
+  bottom: 8vh;
+  left: 8vw;
+  font-size: clamp(1rem, 2.5vw, 2rem);
+}
